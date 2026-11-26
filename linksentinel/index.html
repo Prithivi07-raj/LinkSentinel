@@ -1,0 +1,1222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NOVA SPIRE — LinkSentinel | Explainable QR &amp; Link Risk Screening</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Desktop & Mobile Adaptive Sidebar -->
+    <aside id="app-sidebar" class="app-sidebar" aria-label="Main Navigation">
+      <div class="sidebar-header">
+        <div class="brand-wrapper">
+          <div class="brand-shield" aria-hidden="true">NS</div>
+          <div class="brand-title-group">
+            <div class="brand-sub">NOVA SPIRE</div>
+            <div class="brand-title">Link<span>Sentinel</span></div>
+          </div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button id="nav-dashboard" class="nav-link active" data-view="dashboard" type="button">
+          <span class="nav-icon" aria-hidden="true">📊</span>
+          <span>Dashboard</span>
+        </button>
+        <button id="nav-analyze" class="nav-link" data-view="analyze" type="button">
+          <span class="nav-icon" aria-hidden="true">🔍</span>
+          <span>Analyze Link</span>
+        </button>
+        <button id="nav-qr" class="nav-link" data-view="qr" type="button">
+          <span class="nav-icon" aria-hidden="true">📷</span>
+          <span>QR Scanner</span>
+        </button>
+        <button id="nav-gallery" class="nav-link" data-view="gallery" type="button">
+          <span class="nav-icon" aria-hidden="true">🖼️</span>
+          <span>QR Gallery</span>
+        </button>
+        <button id="nav-rules" class="nav-link" data-view="rules" type="button">
+          <span class="nav-icon" aria-hidden="true">🛡️</span>
+          <span>Rule Explorer</span>
+        </button>
+        <button id="nav-lab" class="nav-link" data-view="lab" type="button">
+          <span class="nav-icon" aria-hidden="true">🧪</span>
+          <span>URL Library &amp; Lab</span>
+        </button>
+        <button id="nav-history" class="nav-link" data-view="history" type="button">
+          <span class="nav-icon" aria-hidden="true">🕒</span>
+          <span>Scan History</span>
+        </button>
+        <button id="nav-compare" class="nav-link" data-view="compare" type="button">
+          <span class="nav-icon" aria-hidden="true">⚖️</span>
+          <span>Scan Comparison</span>
+        </button>
+        <button id="nav-intelligence" class="nav-link" data-view="intelligence" type="button">
+          <span class="nav-icon" aria-hidden="true">💡</span>
+          <span>Threat Intelligence</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="airgap-badge" role="status">
+          <span class="airgap-dot" aria-hidden="true"></span>
+          <span>100% Offline Mode</span>
+        </div>
+        <p class="sidebar-note">Air-gapped operation. Zero telemetry, zero external APIs, zero link navigation.</p>
+      </div>
+    </aside>
+
+    <!-- Main Content Container -->
+    <div class="app-main">
+      <!-- Top Application Bar -->
+      <header class="top-bar">
+        <div class="top-bar-left">
+          <button id="menu-toggle" class="menu-toggle" aria-label="Toggle Navigation Menu" type="button">
+            ☰
+          </button>
+          <h1 id="page-heading" class="page-title">Security Dashboard</h1>
+        </div>
+        <div class="top-bar-right">
+          <div class="session-stat-pill">
+            Session Scans: <strong id="top-scan-count">0</strong>
+          </div>
+        </div>
+      </header>
+
+      <!-- VIEW 1: DASHBOARD -->
+      <section id="view-dashboard" class="view-section" aria-label="Dashboard View">
+        <div class="section-intro">
+          <h2>Security Analytics &amp; Operations</h2>
+          <p class="section-desc">Real-time threat telemetry, scan distribution, and heuristic metrics computed 100% on-device.</p>
+        </div>
+
+        <!-- 1. Five Core Metric Summary Cards -->
+        <div class="stats-grid">
+          <div class="stat-card stat-total" aria-label="Total Screened Links">
+            <div class="stat-label">Total Screened</div>
+            <div id="stat-total-scans" class="stat-value">0</div>
+            <div class="stat-subtext">Cumulative scans this session</div>
+          </div>
+          <div class="stat-card stat-clean" aria-label="Clean Standard Links">
+            <div class="stat-label">Safe Results</div>
+            <div id="stat-clean-count" class="stat-value">0</div>
+            <div class="stat-subtext">No rule triggers identified</div>
+          </div>
+          <div class="stat-card stat-review" aria-label="Under Review Links">
+            <div class="stat-label">Cautionary / Review</div>
+            <div id="stat-review-count" class="stat-value">0</div>
+            <div class="stat-subtext">Low/medium anomalies noted</div>
+          </div>
+          <div class="stat-card stat-suspicious" aria-label="Suspicious Threats">
+            <div class="stat-label">Suspicious Threats</div>
+            <div id="stat-suspicious-count" class="stat-value">0</div>
+            <div class="stat-subtext">Active social engineering / attack patterns</div>
+          </div>
+          <div class="stat-card stat-high-risk" aria-label="High-Risk Critical Threats">
+            <div class="stat-label">High-Risk Critical</div>
+            <div id="stat-highrisk-count" class="stat-value">0</div>
+            <div class="stat-subtext">Risk score &ge; 70 or high severity</div>
+          </div>
+          <div class="stat-card stat-qr" aria-label="QR Code Scans">
+            <div class="stat-label">QR Code Scans</div>
+            <div id="stat-qr-count" class="stat-value">0</div>
+            <div class="stat-subtext">Optical camera &amp; image uploads</div>
+          </div>
+        </div>
+
+        <!-- 2. Interactive Charts & Distribution Grid -->
+        <div class="dashboard-grid">
+          <!-- Risk Distribution Chart Panel -->
+          <div class="panel" aria-label="Threat Risk Distribution">
+            <div class="panel-heading">
+              <span>Risk &amp; Verdict Distribution</span>
+              <span id="chart-risk-total" class="badge" style="background: rgba(0, 229, 255, 0.08); color: var(--cyan-primary);">0 Scans</span>
+            </div>
+            
+            <div id="risk-chart-empty" class="empty-state">
+              <div class="empty-state-icon">📊</div>
+              <div class="empty-state-text">No scan records available yet to display risk distribution.</div>
+            </div>
+
+            <div id="risk-chart-content" class="hidden">
+              <!-- Horizontal Stacked Ratio Bar -->
+              <div class="stacked-bar-container" role="img" aria-label="Proportional Threat Distribution Bar">
+                <div id="stacked-bar-clean" class="stacked-segment segment-clean" style="width: 0%" title="Clean Standard"></div>
+                <div id="stacked-bar-review" class="stacked-segment segment-review" style="width: 0%" title="Under Review"></div>
+                <div id="stacked-bar-suspicious" class="stacked-segment segment-suspicious" style="width: 0%" title="Suspicious Threat"></div>
+              </div>
+
+              <!-- Breakdown Rows -->
+              <div class="breakdown-list" style="margin-top: 18px;">
+                <div class="breakdown-row">
+                  <div class="breakdown-meta">
+                    <span style="color: var(--verdict-clean);">Clean Standard (Low Risk)</span>
+                    <span id="breakdown-clean-pct" class="font-mono">0% (0)</span>
+                  </div>
+                  <div class="breakdown-bar-track">
+                    <div id="breakdown-clean-bar" class="breakdown-bar-fill fill-clean" style="width: 0%"></div>
+                  </div>
+                </div>
+
+                <div class="breakdown-row">
+                  <div class="breakdown-meta">
+                    <span style="color: var(--verdict-review);">Under Review (Medium Risk)</span>
+                    <span id="breakdown-review-pct" class="font-mono">0% (0)</span>
+                  </div>
+                  <div class="breakdown-bar-track">
+                    <div id="breakdown-review-bar" class="breakdown-bar-fill fill-review" style="width: 0%"></div>
+                  </div>
+                </div>
+
+                <div class="breakdown-row">
+                  <div class="breakdown-meta">
+                    <span style="color: var(--verdict-suspicious);">Suspicious Threat (High Risk)</span>
+                    <span id="breakdown-suspicious-pct" class="font-mono">0% (0)</span>
+                  </div>
+                  <div class="breakdown-bar-track">
+                    <div id="breakdown-suspicious-bar" class="breakdown-bar-fill fill-suspicious" style="width: 0%"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Source Ratio Stats -->
+              <div class="source-ratio-box">
+                <div class="source-ratio-item">
+                  <span class="source-label">Direct URL Input:</span>
+                  <strong id="stat-source-url" class="font-mono text-cyan">0 (0%)</strong>
+                </div>
+                <div class="source-ratio-divider">|</div>
+                <div class="source-ratio-item">
+                  <span class="source-label">QR Code Ingestion:</span>
+                  <strong id="stat-source-qr" class="font-mono text-cyan">0 (0%)</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Scan Activity & Timeline Chart Panel -->
+          <div class="panel" aria-label="Scan Activity Timeline">
+            <div class="panel-heading">
+              <span>Scan Activity &amp; Risk Scores</span>
+              <span class="text-muted" style="font-size: 0.8rem;">Recent Session Stream</span>
+            </div>
+
+            <div id="activity-chart-empty" class="empty-state">
+              <div class="empty-state-icon">📈</div>
+              <div class="empty-state-text">No activity recorded. Run a URL or QR scan to visualize the threat stream.</div>
+            </div>
+
+            <div id="activity-chart-content" class="hidden">
+              <div class="activity-bars-wrapper" id="activity-bars-container" role="region" aria-label="Recent Scan Risk Scores">
+                <!-- Dynamically generated SVG or bar charts based on real session scans -->
+              </div>
+              <div class="activity-legend">
+                <span class="legend-dot dot-clean"></span> <span>Safe (&le; 20)</span>
+                <span class="legend-dot dot-review" style="margin-left: 12px;"></span> <span>Review (21-59)</span>
+                <span class="legend-dot dot-suspicious" style="margin-left: 12px;"></span> <span>High Risk (&ge; 60)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Recent Scans Operational Table -->
+        <div class="panel" aria-label="Recent Screenings Table">
+          <div class="panel-heading">
+            <div>
+              <span>Recent Scan Operational Feed</span>
+              <p class="section-desc" style="margin: 2px 0 0 0; font-size: 0.8rem;">Fast access to recent threat evaluations and full explainable reports.</p>
+            </div>
+            <button id="dash-quick-analyze-btn" class="btn btn-sm btn-primary" type="button">+ New Scan</button>
+          </div>
+          
+          <div id="dashboard-recent-container">
+            <!-- Dynamically populated table or empty state -->
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: ANALYZE LINK -->
+      <section id="view-analyze" class="view-section hidden" aria-label="Analyze Link View">
+        <div class="section-intro">
+          <h2>Inspect &amp; Screen Link</h2>
+          <p class="section-desc">Deconstruct URLs and evaluate against 7 transparent heuristic cybersecurity rules.</p>
+        </div>
+
+        <!-- Analyzer Form -->
+        <div class="panel">
+          <label for="url-input" class="input-label">Target Link / Decoded QR Payload</label>
+          <div class="input-row">
+            <input 
+              type="text" 
+              id="url-input" 
+              class="url-input" 
+              placeholder="Paste raw URL (e.g. https://portal.example/path)..." 
+              autocomplete="off" 
+              spellcheck="false"
+            >
+            <button id="analyze-btn" class="btn btn-primary" type="button">Screen Risk</button>
+            <button id="clear-btn" class="btn" type="button">Clear</button>
+          </div>
+
+          <div class="actions-bar">
+            <div class="selector-group">
+              <label for="sample-select" class="selector-label">Load Synthetic Sample:</label>
+              <select id="sample-select" class="form-select">
+                <option value="">-- Choose Synthetic Case --</option>
+              </select>
+            </div>
+            <div class="text-muted" style="font-size: 0.8rem;">
+              Safety guarantee: Analyzed offline. Link will never be fetched.
+            </div>
+          </div>
+        </div>
+
+        <!-- Verdict Banner -->
+        <div id="verdict-banner" class="verdict-banner state-initial" aria-live="polite">
+          <div class="verdict-header-row">
+            <span id="verdict-badge" class="verdict-badge">STANDBY</span>
+            <h3 id="verdict-title" class="verdict-title">Awaiting Input</h3>
+          </div>
+          <p id="verdict-summary" class="verdict-summary">Enter a URL or select a synthetic test case above to begin explainable screening.</p>
+          <div id="guidance-box" class="guidance-callout hidden">
+            <!-- Dynamic recommendation & scanner limitations -->
+          </div>
+        </div>
+
+        <!-- Analyzer Threat Intelligence Match Details Callout -->
+        <div id="analyzer-threat-intel-box" class="panel hidden" style="margin-top: 16px; border-left: 4px solid #ef4444; background: rgba(239, 68, 68, 0.06);">
+          <div class="panel-heading" style="margin-bottom: 6px;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span style="font-size: 1.1rem;">🛡️</span>
+              <span id="analyzer-threat-intel-title" style="color: #f87171; font-weight: 700;">Known Malicious Database Match</span>
+            </div>
+            <span id="analyzer-threat-intel-badge" class="badge badge-suspicious">MATCHED</span>
+          </div>
+          <p id="analyzer-threat-intel-desc" style="font-size: 0.88rem; color: var(--text-main); margin-bottom: 10px; line-height: 1.4;"></p>
+          <div id="analyzer-threat-intel-grid" class="anatomy-grid">
+            <!-- Dynamically populated provenance details -->
+          </div>
+        </div>
+
+        <!-- Anatomy Section -->
+        <div class="section-intro" style="margin-top: 32px;">
+          <h3>URL Anatomical Breakdown</h3>
+          <p class="section-desc">Structural dissection isolating protocol, credentials, host boundaries, and parameters.</p>
+        </div>
+        <div id="anatomy-grid" class="anatomy-grid">
+          <!-- Populated dynamically via safe DOM APIs -->
+        </div>
+
+        <!-- Rule Findings Section -->
+        <div class="section-intro" style="margin-top: 32px;">
+          <h3>Detailed Rule Findings</h3>
+          <p class="section-desc">Transparent individual rule evaluations with exact extracted evidence.</p>
+        </div>
+        <div id="findings-container" class="rules-container">
+          <!-- Populated dynamically via safe DOM APIs -->
+        </div>
+
+        <!-- Controlled Redirect Analysis Section (Mode A & Mode B) -->
+        <div id="redirect-analysis-section" class="panel hidden" style="margin-top: 32px; border-top: 3px solid #8b5cf6;">
+          <div class="panel-heading" style="margin-bottom: 8px;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span style="font-size: 1.1rem;">🔀</span>
+              <span>Controlled Redirect Analysis (100% Offline)</span>
+            </div>
+            <span id="redirect-section-badge" class="badge">STATIC INSPECTION</span>
+          </div>
+          <p class="section-desc" style="margin-bottom: 16px;">
+            Detects static redirect query parameters and validates multi-hop redirection chains without visiting, resolving, or establishing network connections.
+          </p>
+
+          <!-- Mode A: Static Parameter Inspection Results -->
+          <div id="redirect-static-container" class="hidden" style="margin-bottom: 16px;">
+            <div class="anatomy-label" style="margin-bottom: 8px; color: #a78bfa;">Detected Redirection Parameters:</div>
+            <div id="redirect-static-list" class="guidance-callout" style="background: rgba(139, 92, 246, 0.08); border-color: rgba(139, 92, 246, 0.3);"></div>
+          </div>
+
+          <!-- Mode B: Supplied Trace Validator & Multi-Hop Hop Inspector -->
+          <div class="redirect-trace-box" style="margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border-color);">
+            <div class="anatomy-label" style="margin-bottom: 6px;">Supplied Multi-Hop Trace Validation (Offline):</div>
+            <p class="text-muted" style="font-size: 0.8rem; margin-bottom: 10px;">Paste a newline-separated chain of redirect URLs to validate node transitions, cross-domain shifts, and destination hops.</p>
+            <textarea id="redirect-trace-input" class="url-input" rows="3" style="font-family: monospace; font-size: 0.82rem; margin-bottom: 10px;" placeholder="https://origin.example/click&#10;https://tracker.example/redirect?u=...&#10;https://destination.example/landing"></textarea>
+            <div style="display: flex; gap: 10px; align-items: center;">
+              <button id="redirect-eval-trace-btn" class="btn btn-sm btn-primary" type="button">Validate Trace Chain</button>
+              <button id="redirect-load-sample-btn" class="btn btn-sm" type="button">Load Multi-Hop Sample (4 Nodes)</button>
+            </div>
+            <div id="redirect-trace-results" class="hidden" style="margin-top: 14px;">
+              <!-- Populated dynamically via safe DOM APIs -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW: QR SCANNER -->
+      <section id="view-qr" class="view-section hidden" aria-label="QR Scanner View">
+        <div class="section-intro">
+          <h2>Offline QR Code Risk Scanner</h2>
+          <p class="section-desc">Locally extract and analyze QR codes from images or optical camera feeds. Zero network requests, 100% on-device processing.</p>
+        </div>
+
+        <!-- Mode Toggle & Controls Panel -->
+        <div class="panel">
+          <div class="qr-mode-selector">
+            <button id="qr-tab-upload" class="btn btn-primary btn-sm" type="button">📁 Image Upload / Drag-and-Drop</button>
+            <button id="qr-tab-camera" class="btn btn-sm" type="button">📷 Optical Camera Feed</button>
+            <button id="qr-tab-samples" class="btn btn-sm" type="button">🧪 Preloaded Synthetic Samples</button>
+          </div>
+
+          <!-- Tab 1: Image Upload / Dropzone -->
+          <div id="qr-panel-upload" class="qr-subpanel">
+            <div id="qr-dropzone" class="qr-dropzone" tabindex="0" role="region" aria-label="QR Image Drop Zone">
+              <div class="qr-dropzone-icon">📷</div>
+              <div class="qr-dropzone-text">Drag &amp; drop a QR code image here, or browse files</div>
+              <div class="qr-dropzone-sub">Supported formats: PNG, JPEG, WebP, GIF, SVG, BMP</div>
+              <input type="file" id="qr-file-input" class="qr-file-input" accept="image/*">
+              <button id="qr-browse-btn" class="btn btn-sm" type="button" style="margin-top: 10px;">Select Image File</button>
+            </div>
+          </div>
+
+          <!-- Tab 2: Live Camera Capture -->
+          <div id="qr-panel-camera" class="qr-subpanel hidden">
+            <div class="camera-control-bar">
+              <button id="camera-start-btn" class="btn btn-primary" type="button">Start Camera</button>
+              <button id="camera-stop-btn" class="btn btn-danger hidden" type="button">Stop Camera</button>
+              <span id="camera-status-text" class="text-muted" style="font-size: 0.85rem;">Camera is idle. Click 'Start Camera' to begin optical scanning.</span>
+            </div>
+            <div class="camera-viewport-wrapper">
+              <video id="camera-video" class="camera-video hidden" playsinline></video>
+              <canvas id="camera-overlay-canvas" class="camera-overlay-canvas hidden"></canvas>
+            </div>
+            <p class="sidebar-note" style="margin-top: 10px;">
+              Note: Modern browsers mandate localhost or HTTPS for mediaDevices camera access. All frames are inspected locally in memory and never transmitted.
+            </p>
+          </div>
+
+          <!-- Tab 3: Synthetic Samples -->
+          <div id="qr-panel-samples" class="qr-subpanel hidden">
+            <div class="selector-group">
+              <label for="qr-sample-select" class="selector-label">Load Synthetic QR Vector:</label>
+              <select id="qr-sample-select" class="form-select">
+                <option value="">-- Choose QR Test Case --</option>
+                <option value="campus">Campus Portal Notice (portal.campus.example)</option>
+                <option value="benign">Benign HTTPS URL (portal.example)</option>
+                <option value="userinfo">Deceptive User-Info Attack (@-sign trick)</option>
+                <option value="javascript">Dangerous Script Scheme (javascript:)</option>
+                <option value="plaintext">Harmless Plain Text (Meeting Room ID)</option>
+                <option value="customscheme">Custom App Scheme (customprotocol:)</option>
+                <option value="no_qr">Invalid Image (Solid gray - No QR pattern)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Preview & Action Bar -->
+          <div id="qr-preview-wrapper" class="qr-preview-wrapper hidden">
+            <div class="panel-heading" style="margin-bottom: 8px;">
+              <span>Selected Image Preview</span>
+              <button id="qr-reset-btn" class="btn btn-sm" type="button">Reset</button>
+            </div>
+            <div class="qr-preview-container">
+              <img id="qr-preview-img" class="qr-preview-img" alt="QR Image Preview">
+            </div>
+            <div class="qr-action-row" style="margin-top: 14px;">
+              <button id="qr-scan-btn" class="btn btn-primary" type="button">Decode &amp; Screen QR</button>
+            </div>
+          </div>
+
+          <!-- Progress / Scanning status indicator -->
+          <div id="qr-status-box" class="qr-status-box hidden" role="status">
+            <span id="qr-status-dot" class="airgap-dot"></span>
+            <span id="qr-status-msg">Processing image...</span>
+          </div>
+        </div>
+
+        <!-- QR Decoded Payload & Classification Panel -->
+        <div id="qr-payload-panel" class="panel hidden">
+          <h3 class="panel-heading">Extracted QR Content (Inert Text)</h3>
+          
+          <div class="qr-meta-row">
+            <span class="anatomy-label">Payload Type:</span>
+            <span id="qr-payload-type-badge" class="badge">UNKNOWN</span>
+            <span id="qr-payload-notes" class="text-muted" style="font-size: 0.85rem; margin-left: 8px;"></span>
+          </div>
+
+          <div style="margin-top: 10px;">
+            <div class="anatomy-label">Raw Decoded Payload (Zero Dynamic Execution):</div>
+            <pre id="qr-raw-payload-text" class="qr-raw-payload"></pre>
+          </div>
+
+          <!-- QR Geometric & Optical Diagnostics -->
+          <div id="qr-geometry-panel" class="hidden" style="margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border-color);">
+            <div class="anatomy-label" style="margin-bottom: 8px;">QR Geometry &amp; Optical Structure:</div>
+            <div class="anatomy-grid" id="qr-geometry-grid">
+              <!-- Populated dynamically via safe DOM APIs -->
+            </div>
+          </div>
+        </div>
+
+        <!-- QR Risk Screening Results (Integrated with 7-rule engine) -->
+        <div id="qr-analysis-panel" class="hidden">
+          <div id="qr-verdict-banner" class="verdict-banner state-initial">
+            <div class="verdict-header-row">
+              <span id="qr-verdict-badge" class="verdict-badge">STANDBY</span>
+              <h3 id="qr-verdict-title" class="verdict-title">Security Assessment</h3>
+            </div>
+            <p id="qr-verdict-summary" class="verdict-summary"></p>
+            <div id="qr-guidance-box" class="guidance-callout hidden"></div>
+          </div>
+
+          <!-- QR URL Anatomy -->
+          <div id="qr-anatomy-section" class="hidden">
+            <div class="section-intro" style="margin-top: 24px;">
+              <h3>Decoded URL Anatomy</h3>
+              <p class="section-desc">Extracted URL structure from QR code payload.</p>
+            </div>
+            <div id="qr-anatomy-grid" class="anatomy-grid"></div>
+          </div>
+
+          <!-- QR Rule Findings -->
+          <div id="qr-findings-section" class="hidden">
+            <div class="section-intro" style="margin-top: 24px;">
+              <h3>Explainable Rule Evaluation</h3>
+              <p class="section-desc">Findings for the link contained in this QR code.</p>
+            </div>
+            <div id="qr-findings-container" class="rules-container"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: RULE EXPLORER -->
+      <section id="view-rules" class="view-section hidden" aria-label="Rule Explorer View">
+        <div class="section-intro">
+          <h2>Transparent Cybersecurity Rule Catalog</h2>
+          <p class="section-desc">Explore the exact specifications, risk mechanisms, operational boundaries, and test examples for all seven offline heuristic rules.</p>
+        </div>
+
+        <div id="rule-catalog-container" class="catalog-grid">
+          <!-- Populated dynamically via safe DOM APIs -->
+        </div>
+      </section>
+
+      <!-- VIEW 4: URL TEST LIBRARY & AUTOMATED LAB -->
+      <section id="view-lab" class="view-section hidden" aria-label="URL Test Library and Lab View">
+        <div class="compare-header-row">
+          <div class="compare-header-info">
+            <div class="brand-sub">NOVA SPIRE &bull; VERIFICATION &amp; BENCHMARK SUITE</div>
+            <h2 class="compare-title">URL Test Library &amp; Test Lab</h2>
+            <p class="compare-subtitle">Curated test vectors on RFC-reserved domains, side-by-side QR equivalents, and automated client-side test suite.</p>
+          </div>
+          <div class="compare-header-badges">
+            <button id="lab-open-gallery-btn" class="btn btn-sm" type="button">🖼️ Open QR Gallery</button>
+          </div>
+        </div>
+
+        <!-- Curated URL Library Panel -->
+        <div class="panel" style="margin-bottom: 24px;">
+          <div class="panel-heading" style="margin-bottom: 8px;">
+            <span>Curated URL Test Library (10 Vectors)</span>
+            <span class="badge badge-clean">RFC-RESERVED / SAFE</span>
+          </div>
+          <p class="section-desc" style="margin-bottom: 16px;">
+            Screen URLs directly or send them to the URL Analyzer, Scan Comparison, or QR Scanner.
+          </p>
+          <div id="url-library-table-container">
+            <!-- Populated dynamically via safe DOM APIs -->
+          </div>
+        </div>
+
+        <!-- Engine Test Harness Panel -->
+        <div class="lab-header-panel panel">
+          <div>
+            <h3 style="color: var(--text-bright); margin-bottom: 4px;">Engine Automated Test Harness</h3>
+            <p class="text-muted" style="font-size: 0.88rem;">Runs all synthetic test assertions locally inside this browser session.</p>
+          </div>
+          <button id="run-lab-tests-btn" class="btn btn-primary" type="button">Run All Tests</button>
+        </div>
+
+        <div id="lab-summary-banner" class="lab-summary-banner banner-pass hidden">
+          <span id="lab-summary-text">Ready to execute tests.</span>
+          <span id="lab-summary-time"></span>
+        </div>
+
+        <div id="lab-test-list" class="test-list-wrapper">
+          <!-- Populated dynamically via safe DOM APIs -->
+        </div>
+      </section>
+
+      <!-- VIEW 5: SCAN HISTORY -->
+      <section id="view-history" class="view-section hidden" aria-label="Scan History View">
+        <div class="section-intro">
+          <h2>Session Scan History</h2>
+          <p class="section-desc">In-memory session log. History is erased when the browser tab closes. No data is stored in localStorage.</p>
+        </div>
+
+        <div class="history-controls">
+          <div class="text-muted" style="font-size: 0.88rem;">
+            Total Records: <strong id="history-count" class="text-cyan">0</strong>
+          </div>
+          <button id="clear-history-btn" class="btn btn-danger btn-sm" type="button">Clear Session History</button>
+        </div>
+
+        <div class="panel">
+          <div class="history-table-wrapper">
+            <table class="history-table">
+              <thead>
+                <tr>
+                  <th>Timestamp</th>
+                  <th>Source</th>
+                  <th>Target / Decoded Payload</th>
+                  <th>Verdict</th>
+                  <th>Triggers</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="history-table-body">
+                <!-- Dynamically populated or empty state -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 6: DETAILED PER-SCAN REPORT VIEW -->
+      <section id="view-report" class="view-section hidden" aria-label="Detailed Scan Report View">
+        <div class="report-top-bar">
+          <button id="report-back-btn" class="btn btn-sm" type="button">&larr; Back to History</button>
+          <div class="report-actions-group">
+            <button id="report-export-json-btn" class="btn btn-sm" type="button">&#128190; Download JSON</button>
+            <button id="report-export-pdf-btn" class="btn btn-sm" type="button">&#128196; Download PDF</button>
+            <button id="report-print-btn" class="btn btn-primary btn-sm" type="button">&#128438; Print / Save PDF</button>
+          </div>
+        </div>
+
+        <div id="report-sheet" class="report-sheet">
+          <!-- Report Header -->
+          <div class="report-sheet-header">
+            <div>
+              <div class="brand-sub">NOVA SPIRE &bull; Air-Gapped Risk Screening</div>
+              <h2 class="report-main-title">Cybersecurity Scan Report</h2>
+            </div>
+            <div class="report-meta-box">
+              <div>Report ID: <strong id="rep-meta-id" class="text-cyan font-mono">NS-0000</strong></div>
+              <div>Timestamp: <span id="rep-meta-time" class="font-mono"></span></div>
+              <div>Source Type: <span id="rep-meta-source" class="badge"></span></div>
+            </div>
+          </div>
+
+          <!-- Executive Summary & Verdict Callout -->
+          <div id="rep-verdict-callout" class="verdict-banner state-initial">
+            <div class="verdict-header-row">
+              <span id="rep-verdict-badge" class="verdict-badge">STANDBY</span>
+              <h3 id="rep-verdict-title" class="verdict-title">Executive Verdict</h3>
+            </div>
+            <div id="rep-metrics-row" class="report-metrics-row">
+              <div class="report-metric-item">Severity Level: <strong id="rep-metric-severity">-</strong></div>
+              <div class="report-metric-item">Risk Score: <strong id="rep-metric-score" class="font-mono">0 / 100</strong></div>
+              <div class="report-metric-item">Triggered Heuristics: <strong id="rep-metric-triggers" class="font-mono">0</strong></div>
+            </div>
+            <p id="rep-verdict-summary" class="verdict-summary"></p>
+            <div class="guidance-callout" style="margin-top: 10px;">
+              <span id="rep-network-status">Zero Network Verified &mdash; Target destination was never opened, fetched, or resolved.</span>
+            </div>
+          </div>
+
+          <!-- Target Payload Information -->
+          <div class="report-block">
+            <h3 class="section-title">Evaluated Target Payload</h3>
+            <div class="anatomy-card" style="margin-bottom: 12px;">
+              <div class="anatomy-label">Raw Submitted String / Decoded QR Payload:</div>
+              <div id="rep-target-payload" class="anatomy-value" style="font-size: 0.95rem; white-space: pre-wrap;"></div>
+            </div>
+            <div class="report-meta-row">
+              <span>Payload Classification: <strong id="rep-classification" class="text-cyan"></strong></span>
+              <span>&bull;</span>
+              <span>Anatomy Availability: <strong id="rep-anatomy-status"></strong></span>
+              <span>&bull;</span>
+              <span>Heuristic Base Score: <strong id="rep-heuristic-score" class="font-mono">--</strong></span>
+            </div>
+          </div>
+
+          <!-- Threat Intelligence Match Details in Report View -->
+          <div id="rep-threat-intel-block" class="report-block hidden">
+            <h3 class="section-title" style="color: #ef4444;">Known Malicious Database Match (Threat Intelligence Provenance)</h3>
+            <div class="guidance-callout" style="border-left: 4px solid #ef4444; background: rgba(239, 68, 68, 0.08); margin-bottom: 8px;">
+              <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px;">
+                <span style="font-weight: 700; color: #f87171;" id="rep-threat-intel-source">Threat Intelligence Match</span>
+                <span id="rep-threat-intel-badge" class="badge badge-suspicious">MATCHED</span>
+              </div>
+              <div id="rep-threat-intel-desc" style="font-size: 0.9rem; line-height: 1.4; color: var(--text-main); margin-bottom: 8px;"></div>
+              <div id="rep-threat-intel-details-grid" class="anatomy-grid" style="margin-top: 8px;">
+                <!-- Populated dynamically: Feed, Indicator, Scope, First/Last Seen, Status, Sync TS -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Redirect Chain Evidence in Report View -->
+          <div id="rep-redirect-evidence-block" class="report-block hidden">
+            <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px;">
+              <h3 class="section-title" style="margin-bottom: 0;">Redirect Chain Evidence &amp; Hop Progression</h3>
+              <span id="rep-redirect-badge" class="badge badge-clean">INSPECTED</span>
+            </div>
+            <div class="panel" style="background: rgba(139, 92, 246, 0.05); border: 1px solid rgba(139, 92, 246, 0.2); margin-bottom: 12px; padding: 12px 16px;">
+              <div style="font-size: 0.92rem; font-weight: 700; color: var(--text-bright); margin-bottom: 4px;">
+                <span id="rep-redirect-verdict-text">Redirect Inspection Analysis</span>
+              </div>
+              <p id="rep-redirect-reason" style="font-size: 0.85rem; color: var(--text-main); margin-bottom: 8px;"></p>
+              <div id="rep-redirect-chain-visual" class="font-mono text-cyan" style="font-size: 0.82rem; word-break: break-all; background: rgba(0,0,0,0.3); padding: 8px 10px; border-radius: 4px;"></div>
+            </div>
+            <div id="rep-redirect-hops-table-wrapper" style="overflow-x: auto;">
+              <!-- Dynamic table of observed hops and HTTP status -->
+            </div>
+          </div>
+
+          <!-- QR Geometric Properties in Report View -->
+          <div id="rep-qr-geometry-block" class="report-block hidden">
+            <h3 class="section-title">QR Code Structural &amp; Geometric Properties</h3>
+            <div id="rep-qr-geometry-grid" class="anatomy-grid"></div>
+          </div>
+
+          <!-- Structural Anatomy -->
+          <div id="rep-anatomy-section" class="report-block">
+            <h3 class="section-title">Structural URL Breakdown</h3>
+            <div id="rep-anatomy-grid" class="anatomy-grid"></div>
+          </div>
+
+          <!-- Explainable Rule Findings -->
+          <div class="report-block">
+            <h3 class="section-title">Transparent Heuristic Evaluations</h3>
+            <div id="rep-findings-container" class="rules-container"></div>
+          </div>
+
+          <!-- Recommendations & Limitations -->
+          <div class="report-block">
+            <h3 class="section-title">Precautions &amp; Scanner Limitations</h3>
+            <div class="guidance-callout" style="margin-bottom: 12px;">
+              <strong>Recommended Action:</strong>
+              <div id="rep-precautions" style="margin-top: 4px;"></div>
+            </div>
+            <p id="rep-limitations" class="sidebar-note" style="font-size: 0.8rem;"></p>
+          </div>
+
+          <div class="report-sheet-footer">
+            <span>NOVA SPIRE &mdash; LinkSentinel v2.0 (Offline Edition)</span>
+            <span>Client-Side Local Analysis &bull; Zero External Telemetry</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 7: ADVANCED SCAN COMPARISON -->
+      <section id="view-compare" class="view-section hidden" aria-label="Scan Comparison View">
+        <!-- Redesigned Page Header -->
+        <div class="compare-header-row">
+          <div class="compare-header-info">
+            <div class="brand-sub">NOVA SPIRE &bull; HEURISTIC COMPARATIVE ANALYTICS</div>
+            <h2 class="compare-title">Scan Comparison</h2>
+            <p class="compare-subtitle">Compare two offline security scans to understand changes in risk and detected indicators.</p>
+          </div>
+          <div class="compare-header-badges">
+            <div class="airgap-badge" role="status">
+              <span class="airgap-dot" aria-hidden="true"></span>
+              <span>100% Offline Analysis</span>
+            </div>
+            <div class="session-stat-pill">
+              Available Saved Scans: <strong id="cmp-available-count" class="text-cyan">0</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Redesigned Scan Selection Cards Grid -->
+        <div class="panel compare-selection-panel">
+          <div class="compare-cards-grid">
+            <!-- Scan A Selection Card -->
+            <div class="compare-select-card card-accent-a">
+              <div class="compare-select-card-header">
+                <div class="compare-select-card-tag tag-a">PRIMARY TARGET (SCAN A)</div>
+                <span id="select-card-a-badge" class="badge badge-clean">STANDBY</span>
+              </div>
+              <div class="compare-select-field">
+                <label for="compare-select-a" class="input-label">Select Primary Scan</label>
+                <select id="compare-select-a" class="url-input compare-select-dropdown" aria-label="Select Primary Scan A">
+                  <option value="">-- Choose Scan A --</option>
+                </select>
+              </div>
+              <!-- Real-time Selected Scan A Mini Preview -->
+              <div id="select-card-a-preview" class="compare-mini-preview">
+                <div class="mini-preview-row">
+                  <span class="mini-label">Scan ID:</span>
+                  <span id="select-card-a-id" class="mini-val font-mono text-cyan">None selected</span>
+                </div>
+                <div class="mini-preview-row">
+                  <span class="mini-label">Timestamp:</span>
+                  <span id="select-card-a-time" class="mini-val text-muted">-</span>
+                </div>
+                <div class="mini-preview-row">
+                  <span class="mini-label">Source &amp; Type:</span>
+                  <span id="select-card-a-source" class="mini-val">-</span>
+                </div>
+                <div class="mini-preview-row">
+                  <span class="mini-label">Target / Payload:</span>
+                  <span id="select-card-a-target" class="mini-val font-mono truncate-text">-</span>
+                </div>
+                <div class="mini-preview-footer">
+                  <span>Verdict: <strong id="select-card-a-verdict" class="text-bright">Awaiting Selection</strong></span>
+                  <span>Score: <strong id="select-card-a-score" class="font-mono text-cyan">--</strong></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Scan B Selection Card -->
+            <div class="compare-select-card card-accent-b">
+              <div class="compare-select-card-header">
+                <div class="compare-select-card-tag tag-b">SECONDARY TARGET (SCAN B)</div>
+                <span id="select-card-b-badge" class="badge badge-clean">STANDBY</span>
+              </div>
+              <div class="compare-select-field">
+                <label for="compare-select-b" class="input-label">Select Secondary Scan</label>
+                <select id="compare-select-b" class="url-input compare-select-dropdown" aria-label="Select Secondary Scan B">
+                  <option value="">-- Choose Scan B --</option>
+                </select>
+              </div>
+              <!-- Real-time Selected Scan B Mini Preview -->
+              <div id="select-card-b-preview" class="compare-mini-preview">
+                <div class="mini-preview-row">
+                  <span class="mini-label">Scan ID:</span>
+                  <span id="select-card-b-id" class="mini-val font-mono text-purple">None selected</span>
+                </div>
+                <div class="mini-preview-row">
+                  <span class="mini-label">Timestamp:</span>
+                  <span id="select-card-b-time" class="mini-val text-muted">-</span>
+                </div>
+                <div class="mini-preview-row">
+                  <span class="mini-label">Source &amp; Type:</span>
+                  <span id="select-card-b-source" class="mini-val">-</span>
+                </div>
+                <div class="mini-preview-row">
+                  <span class="mini-label">Target / Payload:</span>
+                  <span id="select-card-b-target" class="mini-val font-mono truncate-text">-</span>
+                </div>
+                <div class="mini-preview-footer">
+                  <span>Verdict: <strong id="select-card-b-verdict" class="text-bright">Awaiting Selection</strong></span>
+                  <span>Score: <strong id="select-card-b-score" class="font-mono text-purple">--</strong></span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Centered Action Row -->
+          <div class="compare-action-row">
+            <button id="compare-execute-btn" class="btn btn-primary compare-btn-submit" type="button">
+              <span>&#9878;</span> Compare Scans
+            </button>
+          </div>
+          <div id="compare-error-banner" class="guidance-callout hidden" style="margin-top: 14px; border-color: var(--verdict-suspicious); color: #ffb4ab;"></div>
+        </div>
+
+        <!-- Redesigned Empty State -->
+        <div id="compare-empty-state" class="panel compare-empty-panel">
+          <div class="empty-state">
+            <div class="compare-empty-icon" aria-hidden="true">⚖️</div>
+            <h3 class="compare-empty-heading">Ready to Compare?</h3>
+            <div class="empty-state-text" id="compare-empty-msg">
+              At least two saved scans are needed to evaluate differences in heuristic risk, structure, and indicators. Screen links or QR codes first to populate comparison data.
+            </div>
+            <div class="compare-empty-actions">
+              <button id="cmp-goto-analyze-btn" class="btn btn-primary btn-sm" type="button">🔍 Analyze a Link</button>
+              <button id="cmp-goto-qr-btn" class="btn btn-sm" type="button">📷 Scan QR Code</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Active Comparison Results Container -->
+        <div id="compare-results-container" class="hidden">
+          <!-- Top Comparison Meta & Actions Bar -->
+          <div class="report-top-bar" style="margin-bottom: 20px;">
+            <div class="text-muted" style="font-size: 0.85rem;">
+              Comparison ID: <strong id="cmp-meta-id" class="text-cyan font-mono">CMP-0000</strong> &bull; Generated: <span id="cmp-meta-time" class="font-mono"></span>
+            </div>
+            <div class="report-actions-group">
+              <button id="compare-export-json-btn" class="btn btn-sm" type="button">&#128190; Export Comparison JSON</button>
+              <button id="compare-print-btn" class="btn btn-primary btn-sm" type="button">&#128438; Print / Save Comparison</button>
+            </div>
+          </div>
+
+          <!-- Metric Summary Cards Row -->
+          <div class="compare-metric-cards-grid">
+            <div class="stat-card stat-total">
+              <div class="stat-label">Scan A Risk Score</div>
+              <div id="cmp-stat-score-a" class="stat-value font-mono text-cyan">--</div>
+              <div id="cmp-stat-verdict-a" class="stat-subtext">Awaiting Selection</div>
+            </div>
+            <div class="stat-card stat-qr">
+              <div class="stat-label">Scan B Risk Score</div>
+              <div id="cmp-stat-score-b" class="stat-value font-mono text-purple">--</div>
+              <div id="cmp-stat-verdict-b" class="stat-subtext">Awaiting Selection</div>
+            </div>
+            <div class="stat-card" id="cmp-card-delta-stat">
+              <div class="stat-label">Risk-Score Change</div>
+              <div id="cmp-stat-delta-val" class="stat-value font-mono">--</div>
+              <div id="cmp-stat-delta-sub" class="stat-subtext">Select two scans to compare</div>
+            </div>
+            <div class="stat-card stat-review">
+              <div class="stat-label">Rule Trigger Shifts</div>
+              <div id="cmp-stat-rule-shifts" class="stat-value font-mono">--</div>
+              <div id="cmp-stat-rule-shifts-sub" class="stat-subtext">-- new &bull; -- resolved</div>
+            </div>
+          </div>
+
+          <!-- Risk Score & Executive Difference Callout -->
+          <div id="compare-diff-banner" class="verdict-banner state-initial" style="margin-bottom: 24px;">
+            <div class="verdict-header-row">
+              <span id="cmp-diff-badge" class="verdict-badge">DELTA</span>
+              <h3 id="cmp-diff-title" class="verdict-title">Risk Difference Assessment</h3>
+            </div>
+            <p id="cmp-diff-statement" class="verdict-summary" style="margin-top: 8px; font-size: 0.95rem;"></p>
+            <div class="report-metrics-row" style="margin-top: 10px;">
+              <div class="report-metric-item">Scan A Score: <strong id="cmp-score-a" class="font-mono">0/100</strong></div>
+              <div class="report-metric-item">Scan B Score: <strong id="cmp-score-b" class="font-mono">0/100</strong></div>
+              <div class="report-metric-item">Absolute Delta: <strong id="cmp-score-delta" class="font-mono text-cyan">0 pts</strong></div>
+            </div>
+          </div>
+
+          <!-- Side-by-Side Target Overview Cards -->
+          <div class="compare-side-by-side-grid">
+            <!-- Card A -->
+            <div class="panel compare-card-a">
+              <div class="panel-heading">
+                <span>Scan A: <strong id="card-a-id" class="text-cyan font-mono"></strong></span>
+                <span id="card-a-verdict-badge" class="badge"></span>
+              </div>
+              <div class="font-mono" style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 8px;">
+                Source: <span id="card-a-source"></span> &bull; <span id="card-a-time"></span>
+              </div>
+              <div class="payload-box" id="card-a-payload" style="max-height: 90px; overflow-y: auto;"></div>
+              <div class="report-metrics-row" style="margin-top: 10px; font-size: 0.78rem;">
+                <div>Classification: <strong id="card-a-classification" class="text-cyan"></strong></div>
+                <div>Risk Score: <strong id="card-a-score"></strong></div>
+              </div>
+            </div>
+
+            <!-- Card B -->
+            <div class="panel compare-card-b">
+              <div class="panel-heading">
+                <span>Scan B: <strong id="card-b-id" class="text-purple font-mono"></strong></span>
+                <span id="card-b-verdict-badge" class="badge"></span>
+              </div>
+              <div class="font-mono" style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 8px;">
+                Source: <span id="card-b-source"></span> &bull; <span id="card-b-time"></span>
+              </div>
+              <div class="payload-box" id="card-b-payload" style="max-height: 90px; overflow-y: auto;"></div>
+              <div class="report-metrics-row" style="margin-top: 10px; font-size: 0.78rem;">
+                <div>Classification: <strong id="card-b-classification" class="text-cyan"></strong></div>
+                <div>Risk Score: <strong id="card-b-score"></strong></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Structural Breakdown Comparison Table -->
+          <div class="panel">
+            <h3 class="panel-heading">Structural &amp; Anatomy Attribute Differences</h3>
+            <div class="history-table-wrapper">
+              <table class="history-table compare-table">
+                <thead>
+                  <tr>
+                    <th style="width: 220px;">Attribute</th>
+                    <th>Scan A Value</th>
+                    <th>Scan B Value</th>
+                    <th style="width: 140px;">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="cmp-structural-tbody">
+                  <!-- Dynamically populated rows -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Rule-by-Rule Heuristic Matching Table -->
+          <div class="panel">
+            <div class="panel-heading">
+              <span>Rule-by-Rule Heuristic Evaluation Comparison</span>
+              <span class="text-muted" style="font-size: 0.8rem;">Evaluated against all 7 offline heuristics</span>
+            </div>
+            <div class="history-table-wrapper">
+              <table class="history-table compare-table">
+                <thead>
+                  <tr>
+                    <th style="width: 90px;">Rule ID</th>
+                    <th>Heuristic Specification</th>
+                    <th style="width: 130px;">Scan A</th>
+                    <th style="width: 130px;">Scan B</th>
+                    <th>Evidence &amp; Threat Difference</th>
+                  </tr>
+                </thead>
+                <tbody id="cmp-rules-tbody">
+                  <!-- Dynamically populated rule comparison rows -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Comparative Precautions & Limitations -->
+          <div class="panel">
+            <h3 class="panel-heading">Comparative Defensive Synthesis</h3>
+            <div id="cmp-summary-box" class="guidance-callout">
+              <!-- Dynamically populated evidence synthesis -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 8: OFFLINE THREAT INTELLIGENCE INSIGHTS -->
+      <section id="view-intelligence" class="view-section hidden" aria-label="Offline Threat Intelligence View">
+        <div class="compare-header-row">
+          <div class="compare-header-info">
+            <div class="brand-sub">NOVA SPIRE &bull; LOCAL THREAT INTELLIGENCE REPOSITORY</div>
+            <h2 class="compare-title">Threat Intelligence &amp; Heuristic Analytics</h2>
+            <p class="compare-subtitle">Empirical session telemetry combined with our local, air-gapped database of verified phishing and malware signatures.</p>
+          </div>
+          <div class="compare-header-badges">
+            <div class="airgap-badge" role="status">
+              <span class="airgap-dot" aria-hidden="true"></span>
+              <span>100% Offline Matching</span>
+            </div>
+            <div class="session-stat-pill">
+              Threat DB Version: <strong id="intel-db-version" class="text-cyan font-mono">2026.10.14-local</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Local Known-Malicious Database Summary Cards -->
+        <div class="panel" style="margin-bottom: 24px; border-top: 3px solid var(--cyan-primary);">
+          <div class="panel-heading" style="margin-bottom: 12px;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span style="font-size: 1.1rem;">🗄️</span>
+              <span>Local Threat Intelligence Database Status</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <span id="intel-db-freshness" class="badge badge-clean">Up to date</span>
+              <button id="intel-update-db-btn" class="btn btn-sm btn-primary" type="button">🔄 Update Threat Database</button>
+              <button id="intel-rollback-db-btn" class="btn btn-sm hidden" type="button" style="border-color: #f59e0b; color: #fbbf24;">⏪ Rollback Update</button>
+            </div>
+          </div>
+          <div class="stats-grid" style="margin-bottom: 0;">
+            <div class="stat-card stat-total">
+              <div class="stat-label">Total Unique Indicators</div>
+              <div id="intel-db-total" class="stat-value font-mono text-cyan">--</div>
+              <div class="stat-subtext" id="intel-db-sources-breakdown">PhishTank &bull; URLhaus &bull; Synthetic</div>
+            </div>
+            <div class="stat-card stat-suspicious">
+              <div class="stat-label">Phishing Indicators</div>
+              <div id="intel-db-phishing" class="stat-value font-mono" style="color: #ef4444;">--</div>
+              <div class="stat-subtext">Verified credential harvesting kits</div>
+            </div>
+            <div class="stat-card stat-high-risk">
+              <div class="stat-label">Malware Indicators</div>
+              <div id="intel-db-malware" class="stat-value font-mono" style="color: #f87171;">--</div>
+              <div class="stat-subtext">Verified droppers &amp; payloads</div>
+            </div>
+            <div class="stat-card stat-clean">
+              <div class="stat-label">Dataset Freshness</div>
+              <div id="intel-db-date" class="stat-value font-mono" style="font-size: 1.1rem; color: #34d399;">Active</div>
+              <div class="stat-subtext" id="intel-db-freshness-sub">Exact &amp; Host match policy</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Heuristic vs Threat Intelligence Architecture Explainer -->
+        <div class="panel" style="margin-bottom: 24px; background: rgba(15, 23, 42, 0.4);">
+          <div class="panel-heading" style="margin-bottom: 8px;">
+            <span>Heuristic Screening vs. Threat Intelligence Matching</span>
+            <span class="badge" style="background: rgba(0, 229, 255, 0.1); color: var(--cyan-primary);">ARCHITECTURAL PRINCIPLE</span>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; font-size: 0.88rem; line-height: 1.5; color: var(--text-main);">
+            <div style="padding: 12px; background: var(--bg-card); border-radius: 6px; border: 1px solid var(--border-color);">
+              <strong style="color: var(--text-bright); display: block; margin-bottom: 6px;">🧠 Heuristic Analysis (Structural Engine)</strong>
+              Inspects URL syntax, IP literals, credential deception, zero-width characters, and dangerous URI schemes. Catches zero-day variants and brand-new attack patterns purely through syntactic logic without requiring prior knowledge.
+            </div>
+            <div style="padding: 12px; background: var(--bg-card); border-radius: 6px; border: 1px solid var(--border-color);">
+              <strong style="color: var(--text-bright); display: block; margin-bottom: 6px;">🎯 Local Threat Intelligence (Database Matching)</strong>
+              Matches against confirmed phishing campaigns and malware distribution URLs. Enforces <em>Priority Threat Override</em>: if a verified malicious URL has clean syntax (e.g. valid HTTPS certificate, clean path), the verified database match guarantees immediate High-Risk categorization.
+            </div>
+          </div>
+        </div>
+
+        <!-- Telemetry Summary Cards -->
+        <div class="stats-grid">
+          <div class="stat-card stat-total">
+            <div class="stat-label">Session Scans</div>
+            <div id="intel-sample-size" class="stat-value">0</div>
+            <div class="stat-subtext">Unique scans analyzed this session</div>
+          </div>
+          <div class="stat-card stat-suspicious">
+            <div class="stat-label">Scans with Findings</div>
+            <div id="intel-findings-count" class="stat-value">0</div>
+            <div class="stat-subtext">Triggered &ge; 1 heuristic indicator</div>
+          </div>
+          <div class="stat-card stat-clean">
+            <div class="stat-label">Clean Standard</div>
+            <div id="intel-clean-count" class="stat-value">0</div>
+            <div class="stat-subtext">Zero rule triggers observed</div>
+          </div>
+          <div class="stat-card stat-review">
+            <div class="stat-label">Observed Heuristics</div>
+            <div id="intel-active-rules" class="stat-value">0</div>
+            <div class="stat-subtext">Distinct threat rules triggered</div>
+          </div>
+        </div>
+
+        <!-- Intelligence Action & Export Bar -->
+        <div class="report-top-bar" style="margin-bottom: 20px;">
+          <div class="text-muted" style="font-size: 0.85rem;">
+            Telemetry Window: <strong id="intel-timerange" class="text-cyan font-mono">Current Session</strong> &bull; Zero Remote Calls
+          </div>
+          <button id="intel-export-json-btn" class="btn btn-sm btn-primary" type="button">&#128190; Export Intelligence JSON</button>
+        </div>
+
+        <!-- Local Pattern Summary Callout -->
+        <div class="panel" style="margin-bottom: 24px;">
+          <h3 class="panel-heading">Observed Threat Pattern Synthesis</h3>
+          <div class="guidance-callout">
+            <p id="intel-pattern-summary" style="margin: 0; font-size: 0.95rem; line-height: 1.4;"></p>
+          </div>
+          <p class="sidebar-note" style="margin-top: 10px; font-size: 0.78rem;">
+            Notice: All metrics are strictly derived from local in-memory session records. LinkSentinel does not connect to external threat feeds or cloud databases.
+          </p>
+        </div>
+
+        <!-- Threat Frequency & Indicator Categories Grid -->
+        <div class="dashboard-grid">
+          <!-- Rule Frequency Chart -->
+          <div class="panel" aria-label="Rule Trigger Frequencies">
+            <div class="panel-heading">
+              <span>Heuristic Trigger Frequency</span>
+              <span class="text-muted" style="font-size: 0.78rem;">Counts per rule ID</span>
+            </div>
+            <div id="intel-rule-freq-container" class="breakdown-list">
+              <!-- Dynamically populated frequency bars -->
+            </div>
+          </div>
+
+          <!-- Indicator Categories Ranking -->
+          <div class="panel" aria-label="Deception Indicator Categories">
+            <div class="panel-heading">
+              <span>Deception Indicator Categories</span>
+              <span class="text-muted" style="font-size: 0.78rem;">Attack vector distribution</span>
+            </div>
+            <div id="intel-category-container" class="breakdown-list">
+              <!-- Dynamically populated category bars -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Detailed Evidence-Grounded Insights Feed -->
+        <div class="panel" aria-label="Actionable Security Insights">
+          <div class="panel-heading">
+            <span>Actionable Heuristic Insights &amp; Supporting Evidence</span>
+            <span class="text-muted" style="font-size: 0.8rem;">Click supporting scans to view full report</span>
+          </div>
+          <div id="intel-insights-container">
+            <!-- Dynamically populated insight cards or empty state -->
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 9: BUILT-IN QR CODE GALLERY & MENTOR DEMO -->
+      <section id="view-gallery" class="view-section hidden" aria-label="Built-in QR Code Gallery">
+        <div class="compare-header-row">
+          <div class="compare-header-info">
+            <div class="brand-sub">NOVA SPIRE &bull; BUILT-IN QR TESTING FIXTURES</div>
+            <h2 class="compare-title">QR Code Gallery &amp; Demonstration Lab</h2>
+            <p class="compare-subtitle">28 high-resolution local QR test fixtures across Safe, Suspicious-Pattern, and Specialized formats for defensive training and mentor evaluation.</p>
+          </div>
+          <div class="compare-header-badges">
+            <div class="airgap-badge" role="status">
+              <span class="airgap-dot" aria-hidden="true"></span>
+              <span>100% Offline Generation</span>
+            </div>
+            <div class="session-stat-pill">
+              Total Gallery Fixtures: <strong id="gallery-total-count" class="text-cyan">28</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mentor Demonstration Mode Banner -->
+        <div class="panel" style="border-left: 4px solid var(--cyan-primary); margin-bottom: 24px;">
+          <div class="panel-heading" style="margin-bottom: 8px;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span style="font-size: 1.2rem;">🎓</span>
+              <strong style="color: var(--text-bright); font-size: 1rem;">Mentor Demonstration Mode</strong>
+            </div>
+            <span class="badge badge-clean">READY FOR EVALUATION</span>
+          </div>
+          <p style="font-size: 0.88rem; color: var(--text-main); margin-bottom: 12px; line-height: 1.5;">
+            Demonstrate the complete defensive screening workflow without internet access. Compare a URL screened directly in the <strong>URL Analyzer</strong> with the exact same URL encoded inside a <strong>QR Code</strong>, and review heuristic differences in <strong>Scan Comparison</strong>.
+          </p>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <button id="gallery-demo-clean-btn" class="btn btn-sm btn-primary" type="button">▶ Demo 1: Safe Campus Portal QR</button>
+            <button id="gallery-demo-susp-btn" class="btn btn-sm" type="button" style="border-color: var(--verdict-suspicious); color: #ff8a80;">▶ Demo 2: User-Info Deception QR (@-trick)</button>
+            <button id="gallery-demo-text-btn" class="btn btn-sm" type="button">▶ Demo 3: Harmless Plain-Text QR</button>
+            <button id="gallery-goto-lab-btn" class="btn btn-sm" type="button">🔗 Open URL Test Library</button>
+          </div>
+        </div>
+
+        <!-- Filter & Search Toolbar -->
+        <div class="panel" style="padding: 16px 20px; margin-bottom: 24px;">
+          <div class="gallery-toolbar">
+            <div class="gallery-search-box">
+              <label for="gallery-search-input" class="visually-hidden">Search Gallery</label>
+              <input type="text" id="gallery-search-input" class="url-input" placeholder="🔍 Search QR fixtures by name, type, or payload..." autocomplete="off">
+            </div>
+            <div class="gallery-filter-buttons">
+              <button class="btn btn-sm gallery-filter-btn active" data-filter="all" type="button">All (28)</button>
+              <button class="btn btn-sm gallery-filter-btn" data-filter="Safe Demonstration" type="button">Safe (10)</button>
+              <button class="btn btn-sm gallery-filter-btn" data-filter="Suspicious-Pattern Demonstration" type="button">Suspicious Patterns (10)</button>
+              <button class="btn btn-sm gallery-filter-btn" data-filter="Specialized Formats &amp; Non-Web Payloads" type="button">Specialized &amp; Non-Web (8)</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Modal for View Payload -->
+        <div id="gallery-payload-modal" class="gallery-modal-overlay hidden">
+          <div class="panel" style="max-width: 600px; width: 100%; border-color: var(--cyan-primary); box-shadow: 0 0 30px rgba(0, 229, 255, 0.2);">
+            <div class="panel-heading" style="margin-bottom: 12px;">
+              <span id="modal-payload-title">Raw QR Payload</span>
+              <button id="modal-payload-close" class="btn btn-sm" type="button">✕ Close</button>
+            </div>
+            <div class="mini-preview-row" style="margin-bottom: 10px;">
+              <span class="mini-label">Type:</span>
+              <span id="modal-payload-type" class="badge"></span>
+            </div>
+            <pre id="modal-payload-content" class="qr-raw-payload" style="max-height: 250px; overflow-y: auto; user-select: text; white-space: pre-wrap; word-break: break-all;"></pre>
+            <div style="margin-top: 14px; display: flex; justify-content: flex-end; gap: 10px;">
+              <button id="modal-payload-scan-btn" class="btn btn-primary btn-sm" type="button">Scan This QR Now</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Gallery Cards Responsive Grid -->
+        <div id="gallery-cards-grid" class="gallery-grid">
+          <!-- Populated dynamically via safe DOM APIs -->
+        </div>
+
+        <!-- Empty state for search filters -->
+        <div id="gallery-empty-state" class="panel hidden" style="text-align: center; padding: 40px 20px;">
+          <div style="font-size: 2.5rem; margin-bottom: 10px;">🔍</div>
+          <h3 style="color: var(--text-bright); margin-bottom: 6px;">No Matching QR Fixtures</h3>
+          <p class="text-muted" style="font-size: 0.9rem;">No local QR codes matched the selected filter or search terms.</p>
+          <button id="gallery-reset-filter-btn" class="btn btn-primary btn-sm" type="button" style="margin-top: 14px;">Reset Filters</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Bundled Local Offline Vendor Libraries (Zero CDNs / Zero Network) -->
+  <script src="js/vendor/jsQR.js"></script>
+  <script src="js/vendor/qrcode.js"></script>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
